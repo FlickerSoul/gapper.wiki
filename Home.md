@@ -68,8 +68,12 @@ Suppose you want to create 10 tests, each worth 1 point. In addition, 4 of them 
 from gapper import problem, test_case, test_cases
 import random
 
+
 @test_cases.param_iter(
-    ([random.randint(100, 10000)] for _ in range(6)), gap_max_score=1
+    ([random.randint(100, 10000)] for _ in range(3)), gap_max_score=1, gap_hidden=True
+)
+@test_cases.param_iter(
+    ([random.randint(100, 10000)] for _ in range(3)), gap_max_score=1
 )
 @test_case(1, gap_max_score=1)
 @test_case(1234, gap_max_score=1)
@@ -94,5 +98,6 @@ Then, on the `configure autograder` page, click `Select Autograder (.zip)` butto
 
 After the autograder is built, you can click on `Test Autograder` next to the `Update Autograder` button, and upload the `print_digits.py` solution to see the grading result. 
 
-<img width="2143" alt="image" src="https://github.com/FlickerSoul/gapper/assets/13360148/ac012d91-3d06-4646-bc3e-798fd3f8dde5">
+<img width="2180" alt="image" src="https://github.com/FlickerSoul/gapper/assets/13360148/b1c7a82b-6b22-4e80-a6dc-9e50a4c3ca1c">
+
 
