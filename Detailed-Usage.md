@@ -21,6 +21,28 @@ You need a solution to the assignment for which you'd like to create a autograde
 
 If you want a brief of the whole process, please refer to the workflow brief in the [home page](Home). 
 
+## Command Line Interface 
+
+Once `gapper` is installed, you can invoke it through either `gap`, `gapper`, or `gradescope-autograder-packer`. 
+
+```shell
+❯ gapper --help
+                                                                                                                                                                                                                                                                                                                                                                 
+ Usage: gapper [OPTIONS] COMMAND [ARGS]...                                                                                                                                                                                                                                                                                                                       
+                                                                                                                                                                                                                                                                                                                                                                 
+╭─ Options ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --install-completion        [bash|zsh|fish|powershell|pwsh]  Install completion for the specified shell. [default: None]                                                                                                                                                                                                                                      │
+│ --show-completion           [bash|zsh|fish|powershell|pwsh]  Show completion for the specified shell, to copy it or customize the installation. [default: None]                                                                                                                                                                                               │
+│ --help                                                       Show this message and exit.                                                                                                                                                                                                                                                                      │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ check                                                Check if the problem is defined correctly again the gap_check fields.                                                                                                                                                                                                                                    │
+│ gen                                                  Generate the autograder for a problem.                                                                                                                                                                                                                                                                   │
+│ run                                                  Run the autograder on an example submission.                                                                                                                                                                                                                                                             │
+│ run-in-prod                                          Run the autograder in production mode.                                                                                                                                                                                                                                                                   │
+╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+```
+
 ## Create A Problem 
 
 We first import `problem` from `gapper` and apply it as an decorator. Examples are provided at the end of this section. 
@@ -139,12 +161,76 @@ class Car:
 You can import `test_case` and `test_cases` to help the generation of tests. The two helpers are treated as decorators and should be applied after the `@problem()` decorator. For example, 
 
 ```python
-from gapper import problem, test_case, test_cases
+from gapper import problem, test_case, test_cases, param
 
-@test_cases()
-@test_case()
+@test_cases.param_iter((i, i + 1) for i in range(10))
+@test_cases.params([1, 2] param(1, b=1), param(1, b=3))
+@test_case(1, b=4)
 @problem()
-def ...
+def fn(a, b):
+    ...
+```
+
+### Specify Parameters 
+
+Given a function `def fn()`, arguments specified in `@test_case()` will be unfolded to parameters of fn when testing. That is, for instance, the input of `a`, `args`, `kw=1`, and `kwargs` in `@test_case(a, *args, kw=1, **kwargs)` will result in `fn(a, *args, kw=1, **kwargs)` when testing. 
+
+When using `@test_cases()` one has to choose a flavor of `test_cases` before proceeding. The options currently are `params`, `param_iter`, `singular_params`, and `singular_param_iter`. To use choose the option, one specify by using `@test_cases.<option>()`. For example, `@test_cases.params()`. The following is the explanation of the effect of each option. 
+
+- `params` takes in __any__ number of `Sequence` or `param`. Each `Sequence` or `param` is equivalent to a specifying a `@test_case()`. For example, `@test_cases.params([1, 2], param(1, b=1))` is equivalent to specifying two tests cases, `@test_case(1, 2)` and `@test_case(1, b=1)`. 
+- `param_iter` takes in __a__ `Iterable` object of `Sequence` or `param`. `@test_cases.param_iter(iter)` is equivalent to `@test_cases.params(*iter)`. 
+- `singular_params` is similar to `params` except it does not unfold `Sequence` like `params`. That is, `@test_cases.singular_params([1, 2], param(1, b=1))` is equivalent to specifying two tests cases, `@test_case([1, 2])` and `@test_case(1, b=1)`.
+- `singular_param_iter` is similar to `param_iter`. `@test_cases.singular_param_iter(iter)` is equivalent to `@test_cases.singular_params(*iter)`. 
+
+### Specify Test Options
+
+You can configure test cases' properties by using keyword arguments start with `gap_`. For test case, the supported options are 
+
+```python
+gap_expect: The expected output of the test case.
+gap_expect_stdout: The expected stdout of the test case.
+gap_hidden: Whether the test case is hidden.
+gap_name: The name of the test case.
+gap_extra_points: The extra credit of the test case.
+gap_override_check: The custom equality check function.
+gap_override_test: The custom test function.
+gap_description: The description of the test case.
+gap_is_pipeline: Whether the test case is a pipeline.
+gap_max_score: The max score of the test case.
+gap_weight: The weight of the test case.
+```
+
+### Override Equality Checks
+
+You can override tests' equality checks by passing a comparator function to `gap_override_check` keyword. 
+
+For example, suppose the you want to compare answers from students' submissions with the solution but do not care about ordering, you can pass 
+`gap_override_check=set_equality` to `@test_case()` where `set_equality` is pre-defined in your script as 
+
+```python
+def set_equality(solution_answer: Any, submission_answer: Any) -> bool:
+    return set(solution_answer) == set(submission_answer)
+```
+
+### Override Test 
+
+You can override entire test by passing a custom function to `gap_override_test` parameter, similar to override equality checks. For example, you not only want to check the answers, but also ensure the function is recursive. You can define `custom_test` as the following and pass it as `gap_override_test=custom_test` in your `@test_case()`. 
+
+```python
+def check_recursive_ast(fn):
+    tree = ast.parse(inspect.getsource(fn))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name):
+                if node.func.id == fn.__name__:
+                    return True
+    return False
+
+def custom_test(test_case, result_proxy, solution, submission) -> bool:
+    soln_ans = solution(*test_case.args, *test_case.kwargs)
+    subm_ans = submission(*test_case.args, *test_case.kwargs)
+    assert soln_ans == subm_ans  # equivalent to `test_case.assertEqual(soln_ans, subm_ans)`
+    test_case.assertTrue(check_recursive_ast(submission))  # equivalent to `assert check_recursive_ast(submission)`
 ```
 
 ### Examples
@@ -157,7 +243,7 @@ from gapper import problem, test_case, test_cases
 @test_cases.params([5, 6], [7, 8])  # test_cases is a decorator that takes in a list of test cases
 @test_case(3, 4)                    # test_case is a decorator that takes in a single test case
 @test_case(1, 2)                    # they together generate 4 tests, where the parameters are 
-@problem()                            # x=1,y=2; x=3,y=4; x=5,y=6; x=7,y=8
+@problem()                          # x=1,y=2; x=3,y=4; x=5,y=6; x=7,y=8
 def add(x: int, y: int) -> int:
     return x + y
 ```
@@ -175,13 +261,13 @@ def randomly_generate_numbers(times: int) -> Generator[param, None, None]:
     for _ in range(times):
         yield param([random.randint(0, 100) for _ in range(random.randint(0, 100))])
 
-@test_cases.param_iterm(randomly_generate_numbers(10), gap_max_score=1)
-@test_cases.params(*randomly_generate_numbers(10), gap_max_score=1)
-@test_cases.params(param([1, 2]), param([3, 4]))       # param is a helper that allows you to specify parameters, in a more 
-@test_cases.params([[5, 6]], [[7, 8]])                 # readable way. This problem has 6 test cases, where the parameters are 
-@problem()                                             # [1,2]; [3,4]; [5,6]; [7,8]. The three ways of specifying 
-def sum_many(args: Iterable[int]) -> int:              # parameters are equivalent. Note that @test_cases.params([5, 6], [7, 8])  
-    return sum(args)                                   # doesn't work because will treat [x, y] as two parameters instead of a list.
+@test_cases.param_iterm(randomly_generate_numbers(10), gap_max_score=1) # the first two lines have the same semantics, which is creating 
+@test_cases.params(*randomly_generate_numbers(10), gap_max_score=1)     # 10 random generated numbers, each worth 1 point 
+@test_cases.params(param([1, 2]), param([3, 4], gap_max_score=2))       # `param` is a helper that allows you to specify parameters, in a more 
+@test_cases.params([[5, 6]], [[7, 8]], gap_hidden=[True, False])        # readable way. This problem has 6 test cases, where the parameters 
+@problem()                                                              # are [1,2]; [3,4]; [5,6]; [7,8]. The three ways of specifying 
+def sum_many(args: Iterable[int]) -> int:                               # parameters are equivalent. Note that @test_cases.params([5, 6], [7, 8])  
+    return sum(args)                                                    # doesn't work because will treat [x, y] as two parameters instead of a list.
 ```
 
 This is how you can specify a test cases with keyword arguments.
