@@ -4,7 +4,7 @@ Welcome to `gapper` wiki. Here you can find how to use gapper and how to contrib
 
 ## Why `gapper` And Who Might Find It Helpful. 
 
-`gapper` is created to facilitate creating autograders for the GradeScope platform. The official tool recommended by GradeScope is [`gradescope-utils](https://github.com/gradescope/gradescope-utils). However, this tool requires users to write cumbersome `unittest` test cases like the following: 
+`gapper` is created to facilitate creating autograders for the GradeScope platform. The official tool recommended by GradeScope is [`gradescope-utils`](https://github.com/gradescope/gradescope-utils). However, this tool requires users to write cumbersome `unittest` test cases like the following: 
 
 ```python
 class TestSimpleArithmetic(unittest.TestCase):
