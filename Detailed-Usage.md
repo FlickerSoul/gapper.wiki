@@ -230,7 +230,9 @@ def custom_test(test_case, result_proxy, solution, submission) -> bool:
     soln_ans = solution(*test_case.args, *test_case.kwargs)
     subm_ans = submission(*test_case.args, *test_case.kwargs)
     assert soln_ans == subm_ans  # equivalent to `test_case.assertEqual(soln_ans, subm_ans)`
-    test_case.assertTrue(check_recursive_ast(submission))  # equivalent to `assert check_recursive_ast(submission)`
+    # test_case.assertTrue(check_recursive_ast(submission))  # equivalent to `assert check_recursive_ast(submission)`
+    if not check_recursive_ast(submission):
+        result_proxy.set_score(result_proxy.max_score // 2)
 ```
 
 ### Examples
