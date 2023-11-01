@@ -1,5 +1,3 @@
-# Home
-
 Welcome to `gapper` wiki. Here you can find how to use gapper and how to contribute to gapper. This project is inspired by [aga](https://github.com/rileyshahar/aga) and some core code is took from my contribution to the `aga` project. 
 
 ## Why `gapper` And Who Might Find It Helpful. 
