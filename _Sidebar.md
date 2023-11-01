@@ -1,3 +1,3 @@
-## [Home](Home)
-## [Detailed Usage](Detailed-Usage)
-## [`gap_` Keywords](`gap_`-Keywords)
+1. [Home](Home)
+2. [Detailed Usage](Detailed-Usage)
+3. [`gap_` Keywords](`gap_`-Keywords)
