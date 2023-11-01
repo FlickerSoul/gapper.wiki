@@ -45,11 +45,11 @@ Once `gapper` is installed, you can invoke it through either `gap`, `gapper`, or
 
 ## Glossary 
 
-- An `assignment` refers to the assignment issued to student, and is often created as one GradeScope assignment entry. 
+- An `assignment` refers to the assignment issued to students, and is often created as one GradeScope assignment entry. 
 - A `solution` refers to the code that solves the assignment. 
-- A `problem` refers to the definition of an assignment in the autograder. It can be created with `@problem` decorator. 
-- A `test case` refers to one test entry in the GradeScope assignment entry. 
-- `test cases` refer to a group of `test case`s. 
+- A `problem` refers to the definition of an assignment in the autograder. It can be created with the `@problem` decorator. 
+- A `test case` refers to one test entry in the GradeScope assignment entry. It can be created with the `@test_case` decorator.  
+- `test cases` refer to a group of `test case`s. They can be created in batch with the `@test_cases` decorator. 
 
 ## Create A Problem 
 
