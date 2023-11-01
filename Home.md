@@ -25,7 +25,7 @@ from gapper.core.pipeline_support import Constructor, Function, Property
 init = Constructor()
 eval = Function("eval")
 
-@test_case.pipeline(init, eval("1 + 1"))
+@test_case.pipeline(init(), eval("1 + 1"))
 @problem()
 class Calculator:
     """The calculator solution."""
