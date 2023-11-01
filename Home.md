@@ -33,6 +33,8 @@ class Calculator:
     """The calculator solution."""
 ```
 
+Note that we designed `gapper` to handle simple workflow, such as testing a single function, a single class, etc. You can adapt `gapper` to more complicated workflow by overriding test processes using `gap_override_test` which will be covered in a separate post. 
+
 If you're interested, please check out the following workflow brief. 
 
 ## Workflow Brief
