@@ -43,6 +43,14 @@ Once `gapper` is installed, you can invoke it through either `gap`, `gapper`, or
 ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
+## Glossary 
+
+- An `assignment` refers to the assignment issued to student, and is often created as one GradeScope assignment entry. 
+- A `solution` refers to the code that solves the assignment. 
+- A `problem` refers to the definition of an assignment in the autograder. It can be created with `@problem` decorator. 
+- A `test case` refers to one test entry in the GradeScope assignment entry. 
+- `test cases` refer to a group of `test case`s. 
+
 ## Create A Problem 
 
 We first import `problem` from `gapper` and apply it as an decorator. Examples are provided at the end of this section. 
@@ -184,7 +192,7 @@ When using `@test_cases()` one has to choose a flavor of `test_cases` before pro
 
 ### Specify Test Options
 
-You can configure test cases' properties by using keyword arguments start with `gap_`. For test case, the supported options are 
+You can configure test cases' properties by using keyword arguments start with `gap_`. For each test case, the supported options are 
 
 ```python
 gap_expect: The expected output of the test case.
@@ -200,40 +208,7 @@ gap_max_score: The max score of the test case.
 gap_weight: The weight of the test case.
 ```
 
-### Override Equality Checks
-
-You can override tests' equality checks by passing a comparator function to `gap_override_check` keyword. 
-
-For example, suppose the you want to compare answers from students' submissions with the solution but do not care about ordering, you can pass 
-`gap_override_check=set_equality` to `@test_case()` where `set_equality` is pre-defined in your script as 
-
-```python
-def set_equality(solution_answer: Any, submission_answer: Any) -> bool:
-    return set(solution_answer) == set(submission_answer)
-```
-
-### Override Test 
-
-You can override entire test by passing a custom function to `gap_override_test` parameter, similar to override equality checks. For example, you not only want to check the answers, but also ensure the function is recursive. You can define `custom_test` as the following and pass it as `gap_override_test=custom_test` in your `@test_case()`. Note that you have to run the test and equality check by yourself, for the entire test process is overridden. 
-
-```python
-def check_recursive_ast(fn):
-    tree = ast.parse(inspect.getsource(fn))
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call):
-            if isinstance(node.func, ast.Name):
-                if node.func.id == fn.__name__:
-                    return True
-    return False
-
-def custom_test(test_case, result_proxy, solution, submission) -> bool:
-    soln_ans = solution(*test_case.args, *test_case.kwargs)
-    subm_ans = submission(*test_case.args, *test_case.kwargs)
-    assert soln_ans == subm_ans  # equivalent to `test_case.assertEqual(soln_ans, subm_ans)`
-    # test_case.assertTrue(check_recursive_ast(submission))  # equivalent to `assert check_recursive_ast(submission)`
-    if not check_recursive_ast(submission):
-        result_proxy.set_score(result_proxy.max_score // 2)
-```
+We will dedicate a page to discuss their usages. 
 
 ### Examples
 
