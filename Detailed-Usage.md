@@ -1,4 +1,4 @@
-# Detailed Usage
+We will discuss the detailed usage of `gapper`, including installation, CLI commands, how to create a problem, and how to construct test cases. 
 
 ## Installation
 
@@ -183,7 +183,9 @@ def fn(a, b):
 
 Given a function `def fn()`, arguments specified in `@test_case()` will be unfolded to parameters of fn when testing. That is, for instance, the input of `a`, `args`, `kw=1`, and `kwargs` in `@test_case(a, *args, kw=1, **kwargs)` will result in `fn(a, *args, kw=1, **kwargs)` when testing. 
 
-When using `@test_cases()` one has to choose a flavor of `test_cases` before proceeding. The options currently are `params`, `param_iter`, `singular_params`, and `singular_param_iter`. To use choose the option, one specify by using `@test_cases.<option>()`. For example, `@test_cases.params()`. The following is the explanation of the effect of each option. 
+When using `@test_cases()` one __has__ to choose a flavor of `test_cases` before proceeding. The options currently are `params`, `param_iter`, `singular_params`, and `singular_param_iter`. To use choose the option, one specify by using `@test_cases.<option>()`. For example, `@test_cases.params()`. Depending on the option, you can usually pass either `Iterable`s or `param`s as arguments to the decorator `@test_cases()`. For example, `@test_cases.params([1, 2], param(3, b=4))`. Note that `param` is the preferred way to define test cases since it is equivalent to `@test_case` semantically. 
+
+The following is the explanation of the effect of each option. 
 
 - `params` takes in __any__ number of `Sequence` or `param`. Each `Sequence` or `param` is equivalent to a specifying a `@test_case()`. For example, `@test_cases.params([1, 2], param(1, b=1))` is equivalent to specifying two tests cases, `@test_case(1, 2)` and `@test_case(1, b=1)`. 
 - `param_iter` takes in __a__ `Iterable` object of `Sequence` or `param`. `@test_cases.param_iter(iter)` is equivalent to `@test_cases.params(*iter)`. 
