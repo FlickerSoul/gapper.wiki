@@ -99,7 +99,7 @@ Description of the test that will be shown to the students. For example, the fol
 @test_case(
     1, gap_max_score=1, gap_description="this is the test in the assignment handout"
 )
-@test_case(1234, gap_max_score=1, gap_description=["this test is ", "slightly longer"]
+@test_case(1234, gap_max_score=1, gap_description=["this test is ", "slightly longer"])
 ```
 
 ![image](https://github.com/FlickerSoul/gapper/assets/13360148/4a15fe41-b652-4dbd-8139-b0e28b841e1b)
@@ -132,7 +132,7 @@ will produce the following max score assignment
 
 ![image](https://github.com/FlickerSoul/gapper/assets/13360148/93ae3738-6b4f-48f4-a91f-b11a24d49be3)
 
-because, for the test case of `(1,)`, the score is calculated as 
+because, for the test case of `(1,)` and case of `(7,)`, the score is calculated as 
 
 ```
 1 * (4 - 0) / (1 + 2 + 4 + 1) = 4 / 8 = 0.5
