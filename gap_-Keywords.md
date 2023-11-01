@@ -174,6 +174,10 @@ def set_equality(solution_answer: Any, submission_answer: Any) -> bool:
 You can override entire test by passing a custom function to `gap_override_test` parameter, similar to override equality checks. For example, you not only want to check the answers, but also ensure the function is recursive. You can define `custom_test` as the following and pass it as `gap_override_test=custom_test` in your `@test_case()`. Note that you have to run the test and equality check by yourself, for the entire test process is overridden. 
 
 ```python
+from gapper.core.test_result import TestResult
+from gapper.core.unittest_wrapper import TestCaseWrapper
+
+
 def check_recursive_ast(fn):
     tree = ast.parse(inspect.getsource(fn))
     for node in ast.walk(tree):
@@ -183,11 +187,15 @@ def check_recursive_ast(fn):
                     return True
     return False
 
-def custom_test(test_case, result_proxy, solution, submission) -> bool:
-    soln_ans = solution(*test_case.args, *test_case.kwargs)
-    subm_ans = submission(*test_case.args, *test_case.kwargs)
-    assert soln_ans == subm_ans  # equivalent to `test_case.assertEqual(soln_ans, subm_ans)`
-    # test_case.assertTrue(check_recursive_ast(submission))  # equivalent to `assert check_recursive_ast(submission)`
+def custom_test(param: TestCaseWrapper, result_proxy: TestResult, solution, submission) -> bool:
+    soln_ans = solution(*param.args, **param.kwargs)
+    subm_ans = submission(*param.args, **param.kwargs)
+
+    param.assertEqual(soln_ans, subm_ans)  # equivalent to `assert soln_ans == subm_ans`
+    
+    # param.assertTrue(check_recursive_ast(submission))
+    # equivalent to `assert check_recursive_ast(submission)`
+
     if not check_recursive_ast(submission):
         result_proxy.set_score(result_proxy.max_score // 2)
 ```
