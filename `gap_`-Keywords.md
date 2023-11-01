@@ -54,21 +54,52 @@ It is similar to `gap_expect` except it expects output from the `stdout`.
 
 ## `gap_hidden` 
 
-It accepts `True` or `False` and indicates if the test case can be seen by student. 
+It accepts `True` or `False` and indicates if the test case can be seen by student. For example, 
+
+```python
+@test_cases.param_iter(
+    ([random.randint(100, 10000)] for _ in range(3)),
+    gap_max_score=2,
+    gap_hidden=True,
+    gap_name="random hidden tests",
+)
+```
+ will make the entries not shown to students at all (but still visible from instructor/TA's panel)
+
+![image](https://github.com/FlickerSoul/gapper/assets/13360148/e5484532-b310-438e-8428-1c20deaa5b90)
+
 
 ## `gap_name` 
 
-A custom name of the autograder beside showing the argument passed to the test. 
+A custom name of the autograder beside showing the argument passed to the test. For example, 
 
-## `gap_extra_points`
+```python
+@test_cases.param_iter(
+    ([random.randint(100, 10000)] for _ in range(3)),
+    gap_max_score=2,
+    gap_hidden=True,
+    gap_name="random hidden tests",
+)
+@test_cases.param_iter(
+    ([random.randint(100, 10000)] for _ in range(3)),
+    gap_max_score=0,
+    gap_name="random tests",
+)
+```
 
-Extra points specified in a test is a number and will be granted to student if they passed to test. 
+will produce 
+
+![image](https://github.com/FlickerSoul/gapper/assets/13360148/98f6c866-6b8c-480b-a6f1-3f84edddce48)
 
 ## `gap_description`
 
 Description of the test that will be shown to the students. For example, the following code will produce the result below. 
 
 ```python
+@test_case(
+    1, gap_max_score=1, gap_description="this is the test in the assignment handout"
+)
+@test_case(1234, gap_max_score=1, gap_description=["this test is ", "slightly longer"]
 ```
 
 ![image](https://github.com/FlickerSoul/gapper/assets/13360148/4a15fe41-b652-4dbd-8139-b0e28b841e1b)
@@ -86,7 +117,47 @@ The weight of the max score this test is worth. This cannot coexist with `gap_ma
 max_score_of_the_test = gap_weight * (totoal_score_of_the_assignment - sum(gap_max_score in all tests)) / sum(gap_weight in all tests) 
 ```
 
-### `gap_override_check`
+If both `gap_weight` and `gap_max_score` are not set, the test case will be assigned with a default weight of `1`. 
+
+For example, suppose we create 4 test cases worth total 4 points. 
+
+```python
+@test_case(1, gap_description="this is the test in the assignment handout")
+@test_case(1234, gap_weight=2, gap_description=["this test is ", "slightly longer"])
+@test_case(3731, gap_weight=4)
+@test_case(7)
+```
+
+will produce the following max score assignment 
+
+![image](https://github.com/FlickerSoul/gapper/assets/13360148/93ae3738-6b4f-48f4-a91f-b11a24d49be3)
+
+because, for the test case of `(1,)`, the score is calculated as 
+
+```
+1 * (4 - 0) / (1 + 2 + 4 + 1) = 4 / 8 = 0.5
+```
+
+and similarly, the score assigned for the case of `(1234,)` is from 
+
+```
+2 * (4 - 0) / (1 + 2 + 4 + 1) = 8 / 8 = 1
+```
+
+## `gap_extra_points`
+
+Extra points specified in a test is a number and will be granted to student if they passed to test. For example, 
+
+```python
+@test_case(random.randint(100000, 1000000), gap_max_score=0, gap_extra_points=5)
+```
+
+will result in 5 extra points when the student passes the test, shown as following: 
+
+![image](https://github.com/FlickerSoul/gapper/assets/13360148/1ee6f2d3-dd26-4001-9ead-e5b7845e3a59)
+
+
+## `gap_override_check`
 
 You can override tests' equality checks by passing a comparator function to `gap_override_check` keyword. 
 
@@ -98,7 +169,7 @@ def set_equality(solution_answer: Any, submission_answer: Any) -> bool:
     return set(solution_answer) == set(submission_answer)
 ```
 
-### `gap_override_test`
+## `gap_override_test`
 
 You can override entire test by passing a custom function to `gap_override_test` parameter, similar to override equality checks. For example, you not only want to check the answers, but also ensure the function is recursive. You can define `custom_test` as the following and pass it as `gap_override_test=custom_test` in your `@test_case()`. Note that you have to run the test and equality check by yourself, for the entire test process is overridden. 
 
@@ -119,4 +190,34 @@ def custom_test(test_case, result_proxy, solution, submission) -> bool:
     # test_case.assertTrue(check_recursive_ast(submission))  # equivalent to `assert check_recursive_ast(submission)`
     if not check_recursive_ast(submission):
         result_proxy.set_score(result_proxy.max_score // 2)
+```
+
+## Example Script 
+
+```python
+from gapper import problem, test_case, test_cases
+import random
+
+
+@test_case(random.randint(100000, 1000000), gap_max_score=0, gap_extra_points=5)
+@test_cases.param_iter(
+    ([random.randint(100, 10000)] for _ in range(3)),
+    gap_max_score=2,
+    gap_hidden=True,
+    gap_name="random hidden tests",
+)
+@test_cases.param_iter(
+    ([random.randint(100, 10000)] for _ in range(3)),
+    gap_max_score=0,
+    gap_name="random tests",
+)
+@test_case(1, gap_description="this is the test in the assignment handout")
+@test_case(1234, gap_weight=2, gap_description=["this test is ", "slightly longer"])
+@test_case(3731, gap_weight=4)
+@test_case(7)
+@problem(check_stdout=True)
+def print_digits(n: int) -> None:
+    print(n % 10)
+    if n >= 10:
+        print_digits(n // 10)
 ```
