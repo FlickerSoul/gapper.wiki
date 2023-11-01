@@ -210,7 +210,7 @@ gap_max_score: The max score of the test case.
 gap_weight: The weight of the test case.
 ```
 
-We will dedicate a page to discuss their usages. 
+We will dedicate a page to discuss their usages. [gap_ Keywords](gap_-Keywords)
 
 ### Examples
 
