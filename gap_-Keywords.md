@@ -212,7 +212,7 @@ A overriding function show have the following positional parameter signature
 ```python
 
 class CustomTestFn(Protocol):
-    def __call__[T](self, param: TestCaseWrapper, proxy: TestResult, expected: T, actual: T) -> None:
+    def __call__[T](self, param: TestCaseWrapper, result_proxy: TestResult, expected: T, actual: T) -> None:
         ...
 ```
 
@@ -256,7 +256,7 @@ class PostChecksFn(Protocol):
     def __call__[T](
         self,
         param: TestCaseWrapper,
-        proxy: TestResult,
+        result_proxy: TestResult,
         solution: T,
         submission: T,
         expected_results: Tuple[Any, str | None],
