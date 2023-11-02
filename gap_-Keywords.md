@@ -207,6 +207,15 @@ def fib(n: int) -> int:
     ...
 ```
 
+A overriding function show have the following positional parameter signature 
+
+```python
+
+class CustomTestFn(Protocol):
+    def __call__[T](self, param: TestCaseWrapper, proxy: TestResult, expected: T, actual: T) -> None:
+        ...
+```
+
 ## `gap_post_checks`
 
 Consider the situation in which you'd like to provide extra checks but not override the whole test. You can write custom check functions and pass it into `gap_post_checks`. For example, you'd like to check if the students' solutions are recursive, you can write 
@@ -238,6 +247,22 @@ def recursive_check(param: TestCaseWrapper, result_proxy: TestResult, solution, 
 @problem()
 def fib(n: int) -> int:
     ...
+```
+
+A post check function has to follow the following positional parameter signature
+
+```python
+class PostChecksFn(Protocol):
+    def __call__[T](
+        self,
+        param: TestCaseWrapper,
+        proxy: TestResult,
+        solution: T,
+        submission: T,
+        expected_results: Tuple[Any, str | None],
+        actual_results: Tuple[Any, str | None],
+    ) -> None:
+        ...
 ```
 
 ## `gap_pipeline` 
