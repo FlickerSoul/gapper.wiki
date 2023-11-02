@@ -12,6 +12,7 @@ gap_name: The name of the test case.
 gap_extra_points: The extra credit of the test case.
 gap_override_check: The custom equality check function.
 gap_override_test: The custom test function.
+gap_post_checks: The custom post check functions.
 gap_description: The description of the test case.
 gap_is_pipeline: Whether the test case is a pipeline.
 gap_max_score: The max score of the test case. This and gap_weight cannot be specified as the same time. 
@@ -174,6 +175,7 @@ def set_equality(solution_answer: Any, submission_answer: Any) -> bool:
 You can override entire test by passing a custom function to `gap_override_test` parameter, similar to override equality checks. For example, you not only want to check the answers, but also ensure the function is recursive. You can define `custom_test` as the following and pass it as `gap_override_test=custom_test` in your `@test_case()`. Note that you have to run the test and equality check by yourself, for the entire test process is overridden. 
 
 ```python
+from gapper import problem, test_case
 from gapper.core.test_result import TestResult
 from gapper.core.unittest_wrapper import TestCaseWrapper
 
@@ -198,6 +200,102 @@ def custom_test(param: TestCaseWrapper, result_proxy: TestResult, solution, subm
 
     if not check_recursive_ast(submission):
         result_proxy.set_score(result_proxy.max_score // 2)
+
+@test_case(10, gap_override_test=custom_test)
+@problem()
+def fib(n: int) -> int:
+    ...
+```
+
+## `gap_post_checks`
+
+Consider the situation in which you'd like to provide extra checks but not override the whole test. You can write custom check functions and pass it into `gap_post_checks`. For example, you'd like to check if the students' solutions are recursive, you can write 
+
+```python
+from gapper import problem, test_case
+from gapper.core.test_result import TestResult
+from gapper.core.unittest_wrapper import TestCaseWrapper
+
+
+def check_recursive_ast(fn):
+    tree = ast.parse(inspect.getsource(fn))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name):
+                if node.func.id == fn.__name__:
+                    return True
+    return False
+
+def recursive_check(param: TestCaseWrapper, result_proxy: TestResult, solution, submission, sln_results: Tuple[Any, str | None], sub_results: Tuple[Any, str | None]) -> None:
+    if not check_recursive_ast(submission):
+        result_proxy.set_score(0)
+
+@test_case(10, gap_post_check=recursive_check)
+@problem()
+def fib(n: int) -> int:
+    ...
+```
+
+## `gap_pipeline` 
+
+The `gap_pipeline` keyword is invented to simulated a sequence of actions acting on an object. The object going into the pipeline might remain the same, be modified, or be swapped. It comes handy when testing classes and their instances' behaviors. For example, given a `Car` class, 
+
+```python
+class Car:
+    def __init__(self, x: int, y: int, tank_size: float) -> None:
+        self.x = x
+        self.y = y
+        self.tank_size = tank_size
+        self.fuel = tank_size
+
+    def drive_to(self, x: int, y: int) -> bool:
+        dis = abs(x - self.x) + abs(y - self.y)
+        if dis > self.fuel:
+            return False
+        else:
+            self.fuel -= dis
+            self.x = x
+            self.y = y
+            return True
+
+    def refill(self) -> None:
+        self.fuel = self.tank_size
+
+    def get_fuel(self) -> float:
+        return self.fuel
+```
+
+Using pipeline, we can (1) test creating instances with different parameters, (2) running some functions of the instances and check if their outputs match, (3) and checking if attributes and states match (but we recommend requiring student to create uniform interfaces (functions) and not check the properties directly). 
+
+```python
+from gapper import problem, test_case
+from gapper.core.pipeline_support import Constructor, Function, Property
+
+init = Constructor()
+drive_to = Function("drive_to")
+refill = Function("refill")
+get_fuel = Function("get_fuel")
+x = Property("x")
+y = Property("y")
+tank_size = Property("tank_size")
+
+
+@test_case.pipeline(   # using `@test_case.pipeline` is equivalent to `@test_case(gap_pipeline=True)`
+    init(0, 0, 100),
+    tank_size,         # we recommend creating a uniform interface such as `get_tank_size()`
+    x,                 # and not to check the attributes directly 
+    y,
+    drive_to(10, 10),
+    get_fuel(),
+    drive_to(100, 0),
+    get_fuel(),
+    refill(),
+    drive_to(100, 0),
+    get_fuel(),
+)
+@problem()
+class Car:
+    ...
 ```
 
 ## Example Script 
