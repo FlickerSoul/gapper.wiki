@@ -228,7 +228,11 @@ def check_recursive_ast(fn):
 
 def recursive_check(param: TestCaseWrapper, result_proxy: TestResult, solution, submission, sln_results: Tuple[Any, str | None], sub_results: Tuple[Any, str | None]) -> None:
     if not check_recursive_ast(submission):
-        result_proxy.set_score(0)
+        result_proxy.set_score(result_proxy.max_score // 2)
+        result_proxy.set_pass_status("failed")
+        result_proxy.add_description(
+            "Failed because recursive call not found in submission."
+        )
 
 @test_case(10, gap_post_check=recursive_check)
 @problem()
