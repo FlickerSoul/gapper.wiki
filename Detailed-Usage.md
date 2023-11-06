@@ -187,8 +187,18 @@ When using `@test_cases()` one __has__ to choose a flavor of `test_cases` before
 
 The following is the explanation of the effect of each option. 
 
-- `params` takes in __any__ number of `Sequence` or `param`. Each `Sequence` or `param` is equivalent to a specifying a `@test_case()`. For example, `@test_cases.params([1, 2], param(1, b=1))` is equivalent to specifying two tests cases, `@test_case(1, 2)` and `@test_case(1, b=1)`. 
-- `param_iter` takes in __a__ `Iterable` object of `Sequence` or `param`. `@test_cases.param_iter(iter)` is equivalent to `@test_cases.params(*iter)`. 
+- `params` takes in __any__ number of `Sequence` or `param`. Each `Sequence` or `param` is equivalent to specifying a `@test_case()`. For example, `@test_cases.params([1, 2], param(1, b=1))` is equivalent to specifying two tests cases, `@test_case(1, 2)` and `@test_case(1, b=1)`. 
+- `param_iter` takes in __a__ `Iterable` object of `Sequence` or `param`. `@test_cases.param_iter(iter)` is equivalent to `@test_cases.params(*iter)`. For example, 
+  
+  ```python
+  iter = ([i, i + 1] for i in range(1, 3))
+  @test_cases.param_iter(*iter)
+  ...
+  ```
+  is equivalent to 
+  ```python
+  @test_cases.params([1, 1 + 1], [2, 2 + 1])
+  ```
 - `singular_params` is similar to `params` except it does not unfold `Sequence` like `params`. That is, `@test_cases.singular_params([1, 2], param(1, b=1))` is equivalent to specifying two tests cases, `@test_case([1, 2])` and `@test_case(1, b=1)`.
 - `singular_param_iter` is similar to `param_iter`. `@test_cases.singular_param_iter(iter)` is equivalent to `@test_cases.singular_params(*iter)`. 
 
