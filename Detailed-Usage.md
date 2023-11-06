@@ -25,23 +25,117 @@ If you want a brief of the whole process, please refer to the workflow brief in 
 
 Once `gapper` is installed, you can invoke it through either `gap`, `gapper`, or `gradescope-autograder-packer`. 
 
-```shell
-❯ gapper --help
-                                                                                                                                                                                                                                                                                                                                                                 
- Usage: gapper [OPTIONS] COMMAND [ARGS]...                                                                                                                                                                                                                                                                                                                       
-                                                                                                                                                                                                                                                                                                                                                                 
-╭─ Options ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ --install-completion        [bash|zsh|fish|powershell|pwsh]  Install completion for the specified shell. [default: None]                                                                                                                                                                                                                                      │
-│ --show-completion           [bash|zsh|fish|powershell|pwsh]  Show completion for the specified shell, to copy it or customize the installation. [default: None]                                                                                                                                                                                               │
-│ --help                                                       Show this message and exit.                                                                                                                                                                                                                                                                      │
-╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-╭─ Commands ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ check                                                Check if the problem is defined correctly again the gap_check fields.                                                                                                                                                                                                                                    │
-│ gen                                                  Generate the autograder for a problem.                                                                                                                                                                                                                                                                   │
-│ run                                                  Run the autograder on an example submission.                                                                                                                                                                                                                                                             │
-│ run-in-prod                                          Run the autograder in production mode.                                                                                                                                                                                                                                                                   │
-╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-```
+<details>
+  <summary>❯ gapper --help</summary>    
+
+    ❯ gapper --help
+
+     Usage: gapper [OPTIONS] COMMAND [ARGS]...
+
+    ╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+    │ --install-completion        [bash|zsh|fish|powershell|pwsh]  Install completion for the specified shell.             │
+    │                                                              [default: None]                                         │
+    │ --show-completion           [bash|zsh|fish|powershell|pwsh]  Show completion for the specified shell, to copy it or  │
+    │                                                              customize the installation.                             │
+    │                                                              [default: None]                                         │
+    │ --help                                                       Show this message and exit.                             │
+    ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+    ╭─ Commands ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+    │ check             Check if the problem is defined correctly again the gap_check fields.                              │
+    │ gen               Generate the autograder for a problem.                                                             │
+    │ run               Run the autograder on an example submission.                                                       │
+    │ run-in-prod       Run the autograder in production mode.                                                             │
+    ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+</details>
+
+<details>
+  <summary>❯ gapper check --help</summary>    
+
+    ❯ gapper check --help
+
+     Usage: gapper check [OPTIONS] PATH
+
+     Check if the problem is defined correctly again the gap_check fields.
+
+    ╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+    │ *    path      PATH  The path to the problem python file. [default: None] [required]                                 │
+    ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+    ╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+    │ --auto-inject  -a            Whether to auto inject the tester file. [default: (dynamic)]                            │
+    │ --inject       -i      PATH  The path to the tester file to inject. [default: (dynamic)]                             │
+    │ --verbose      -v            Whether to run in verbose mode.                                                         │
+    │ --help                       Show this message and exit.                                                             │
+    ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+</details>
+
+<details>
+  <summary>❯ gapper gen --help</summary>    
+
+    ❯ gapper gen --help
+
+     Usage: gapper gen [OPTIONS] PATH
+
+     Generate the autograder for a problem.
+
+    ╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+    │ *    path      PATH  The path to the problem python file. [default: None] [required]                                 │
+    ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+    ╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+    │ --save-path          -s      DIRECTORY  The directory to save the generated tester file. [default: (dynamic)]        │
+    │ --auto-inject        -a                 Whether to auto inject the tester file. [default: (dynamic)]                 │
+    │ --inject             -i      PATH       The path to the tester file to inject. [default: (dynamic)]                  │
+    │ --confirm-overwrite  -y                                                                                              │
+    │ --verbose            -v                 Whether to run in verbose mode.                                              │
+    │ --help                                  Show this message and exit.                                                  │
+    ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+</details>
+
+<details>
+  <summary>❯ gapper run --help</summary>
+
+    ❯ gapper run --help
+
+     Usage: gapper run [OPTIONS] PATH SUBMISSION
+
+     Run the autograder on an example submission.
+
+    ╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+    │ *    path            PATH  The path to the problem python file. [default: None] [required]                           │
+    │ *    submission      PATH  The path to the submission file. [default: None] [required]                               │
+    ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+    ╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+    │ --metadata     -m      FILE   The path to the submission metadata file. [default: (dynamic)]                         │
+    │ --auto-inject  -a             Whether to auto inject the tester file. [default: (dynamic)]                           │
+    │ --inject       -i      PATH   The path to the tester file to inject. [default: (dynamic)]                            │
+    │ --verbose      -v             Whether to run in verbose mode.                                                        │
+    │ --total-score          FLOAT  [default: 20]                                                                          │
+    │ --help                        Show this message and exit.                                                            │
+    ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+</details>
+
+<details>
+  <summary>❯ gapper run-in-prod --help</summary>   
+ 
+    ❯ gapper run-in-prod --help
+
+     Usage: gapper run-in-prod [OPTIONS] [TESTER_PATH] [SUBMISSION_DIR]
+                               [METADATA_FILE] [OUTPUT_FILE]
+
+     Run the autograder in production mode.
+
+    ╭─ Arguments ──────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+    │   tester_path         [TESTER_PATH]     The path to the tester pickle file.                                          │
+    │                                         [default: /autograder/source/tester.pckl]                                    │
+    │   submission_dir      [SUBMISSION_DIR]  The path to the submission directory. [default: /autograder/submission]      │
+    │   metadata_file       [METADATA_FILE]   The path to the submission metadata file.                                    │
+    │                                         [default: /autograder/submission_metadata.json]                              │
+    │   output_file         [OUTPUT_FILE]     The path to the output file. [default: /autograder/results/results.json]     │
+    ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+    ╭─ Options ────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+    │ --verbose  -v        Whether to run in verbose mode. [default: True]                                                 │
+    │ --help               Show this message and exit.                                                                     │
+    ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+</details>
 
 ## Glossary 
 
