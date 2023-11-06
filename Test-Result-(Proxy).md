@@ -53,3 +53,5 @@ result_proxy.add_description(
     "Failed because recursive call not found in submission."
 )
 ```
+
+Please refer to the API reference [here](https://gapper.universe.observer/API/test_result/) for detailed usages. 
